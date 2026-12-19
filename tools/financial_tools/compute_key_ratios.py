@@ -1,4 +1,5 @@
-from strands import tool,ToolContext
+from strands import tool, ToolContext
+
 
 @tool(context=True)
 def compute_key_ratios(ticker: str, tool_context: ToolContext) -> dict:
@@ -12,28 +13,40 @@ def compute_key_ratios(ticker: str, tool_context: ToolContext) -> dict:
         ticker: Stock ticker symbol, e.g. AAPL or MSFT.
     """
 
-    income = tool_context.agent.state.get(
-        f"income_statement_{ticker}"
-    )
+    # Check cache
+    ticker = ticker.strip().upper()
+    cache = tool_context.invocation_state["cache"]
+    key = f"key_ratios_{ticker}"
 
-    balance = tool_context.agent.state.get(
-        f"balance_sheet_statement_{ticker}"
-    )
+    if key in cache:
+        return cache[key]
 
-    cash_flow = tool_context.agent.state.get(
-        f"cash_flow_statement_{ticker}"
-    )
+ 
+
+    # Retrieve financial statements from shared cache
+    income = cache.get(f"income_statement_{ticker}")
+
+    balance = cache.get(f"balance_sheet_statement_{ticker}")
+
+    cash_flow = cache.get(f"cash_flow_statement_{ticker}")
 
     if not income or not balance or not cash_flow:
-        return {"error": "Required financial statements are missing"}
+        return {
+            "error": "Required financial statements are missing"
+        }
 
     def safe_divide(numerator, denominator):
         if numerator is None or denominator in (None, 0):
             return None
         return round(numerator / denominator, 4)
 
-    balance_by_date = {row["date"]: row for row in balance}
-    cash_flow_by_date = {row["date"]: row for row in cash_flow}
+    balance_by_date = {
+        row["date"]: row for row in balance
+    }
+
+    cash_flow_by_date = {
+        row["date"]: row for row in cash_flow
+    }
 
     ratios = {}
 
@@ -66,4 +79,12 @@ def compute_key_ratios(ticker: str, tool_context: ToolContext) -> dict:
             )
         }
 
-    return {"ticker": ticker, "ratios": ratios}
+    result = {
+        "ticker": ticker,
+        "ratios": ratios
+    }
+
+    # Store calculated ratios in shared cache
+    cache[key] = result
+
+    return result

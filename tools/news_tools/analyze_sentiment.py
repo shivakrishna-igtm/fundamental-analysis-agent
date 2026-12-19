@@ -19,9 +19,17 @@ def analyze_sentiment(ticker: str, tool_context: ToolContext) -> list:
         ticker: Stock ticker symbol, e.g. AAPL or MSFT.
     """
 
-    articles = tool_context.agent.state.get(
-        f"recent_news_{ticker}"
-    )
+    # Check cache
+    ticker = ticker.strip().upper()
+    cache = tool_context.invocation_state["cache"]
+    key = f"sentiment_{ticker}"
+
+    if key in cache:
+        return cache[key]
+
+
+    # Retrieve news from shared cache
+    articles = cache.get(f"recent_news_{ticker}")
 
     if not articles:
         return []
@@ -34,18 +42,29 @@ def analyze_sentiment(ticker: str, tool_context: ToolContext) -> list:
     if not headlines:
         return []
 
-    results = finbert(headlines, top_k=None, truncation=True)
+    results = finbert(
+        headlines,
+        top_k=None,
+        truncation=True
+    )
 
     sentiments = []
 
     for headline, scores in zip(headlines, results):
 
-        prediction = max(scores, key=lambda x: x["score"])
+        prediction = max(
+            scores,
+            key=lambda x: x["score"]
+        )
 
         sentiments.append({
             "headline": headline,
             "sentiment": prediction["label"],
             "confidence": round(prediction["score"], 4)
         })
+
+    # Store FinBERT predictions in shared cache
+    if sentiments:
+        cache[key] = sentiments
 
     return sentiments
