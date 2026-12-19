@@ -1,0 +1,7 @@
+strands-agents[openai]
+openai
+python-dotenv
+requests
+transformers
+torch
+yfinance
