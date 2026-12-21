@@ -1,5 +1,4 @@
 import os
-from dotenv import load_dotenv
 from strands import tool, ToolContext
 import requests
 
@@ -24,7 +23,6 @@ def get_cash_flow_statement(
 
     if key in cache:
         return cache[key]
-
 
     url = "https://financialmodelingprep.com/stable/cash-flow-statement"
 

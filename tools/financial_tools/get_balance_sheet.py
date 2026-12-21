@@ -1,5 +1,4 @@
 import os
-from dotenv import load_dotenv
 from strands import tool, ToolContext
 import requests
 
@@ -21,7 +20,6 @@ def get_balance_sheet(ticker: str, tool_context: ToolContext) -> list:
 
     if key in cache:
         return cache[key]
-
 
     url = "https://financialmodelingprep.com/stable/balance-sheet-statement"
 

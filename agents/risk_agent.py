@@ -16,6 +16,7 @@ def create_risk_agent(model):
         """,
 
         model=model,
+        callback_handler=None,
 
         tools=[
             get_balance_sheet,
@@ -38,11 +39,11 @@ def create_risk_agent(model):
         Base your assessment only on retrieved evidence.
         Never fabricate information or recommend investments.
 
-        Return only valid JSON in this format:
+        Return only JSON. Select exactly one risk_level from the choices shown.
 
         {
             "ticker": "",
-            "risk_level": "low | moderate | high",
+            "risk_level": "LOW | MODERATE | ELEVATED | HIGH",
             "financial_risks": [],
             "external_risks": [],
             "mitigating_factors": [],

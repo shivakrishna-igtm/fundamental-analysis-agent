@@ -1,5 +1,4 @@
 import os
-from dotenv import load_dotenv
 from strands import tool, ToolContext
 import requests
 
@@ -8,7 +7,7 @@ import requests
 def get_income_statement(ticker: str, tool_context: ToolContext) -> list:
     """
     Retrieve last three annual income statements
-    for a public traded company.
+    for a publicly traded company.
 
     Args:
         ticker: Stock ticker symbol, e.g. AAPL or MSFT.
@@ -21,7 +20,6 @@ def get_income_statement(ticker: str, tool_context: ToolContext) -> list:
 
     if key in cache:
         return cache[key]
-
 
     url = "https://financialmodelingprep.com/stable/income-statement"
 

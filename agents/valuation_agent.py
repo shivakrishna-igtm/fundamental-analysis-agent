@@ -15,6 +15,7 @@ def create_valuation_agent(model):
         """,
 
         model=model,
+        callback_handler=None,
 
         tools=[
             run_dcf_model,
@@ -33,6 +34,10 @@ def create_valuation_agent(model):
         Never independently calculate financial metrics.
         Use null for unavailable information.
 
+        For valuation_verdict choose one label, or null if unsupported:
+        SIGNIFICANTLY UNDERVALUED, SLIGHTLY UNDERVALUED, FAIRLY VALUED,
+        SLIGHTLY OVERVALUED, SIGNIFICANTLY OVERVALUED.
+        Use the more cautious assessment if DCF and peers disagree.
         Return only valid JSON:
 
         {

@@ -1,5 +1,5 @@
-strands-agents[openai]
-openai
+strands-agents[openai]==1.70.0
+pydantic>=2,<3
 python-dotenv
 requests
 transformers

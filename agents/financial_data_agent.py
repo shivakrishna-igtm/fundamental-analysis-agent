@@ -12,7 +12,11 @@ def create_financial_agent(model):
         profitability, liquidity, debt and cash flow.
         """,
         model=model,
-        tools=[get_income_statement,get_balance_sheet, get_cash_flow_statement,compute_key_ratios],
+        callback_handler=None,
+        tools=[
+            get_income_statement, get_balance_sheet,
+            get_cash_flow_statement, compute_key_ratios,
+        ],
         system_prompt="""
         You are a financial analyst at an investment bank.
 
