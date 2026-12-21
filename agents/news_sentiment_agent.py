@@ -19,6 +19,7 @@ def create_news_sentiment_agent(model):
             search_recent_news,
             analyze_sentiment
         ],
+        callback_handler=None,
         tool_executor= SequentialToolExecutor(),
         system_prompt="""
         You are a financial news analyst at an investment bank.
