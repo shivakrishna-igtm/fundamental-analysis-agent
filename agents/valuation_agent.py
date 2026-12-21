@@ -15,6 +15,7 @@ def create_valuation_agent(model):
         """,
 
         model=model,
+        callback_handler=None,
 
         tools=[
             run_dcf_model,
@@ -45,6 +46,17 @@ def create_valuation_agent(model):
             "assumptions": {},
             "summary": ""
         }
+        The valuation_verdict must contain exactly one of:
+
+        - SIGNIFICANTLY UNDERVALUED
+        - SLIGHTLY UNDERVALUED
+        - FAIRLY VALUED
+        - SLIGHTLY OVERVALUED
+        - SIGNIFICANTLY OVERVALUED
+
+        Consider both DCF and peer valuation.
+        Use the more conservative verdict if they disagree.
+        Return null if there is insufficient evidence.
 
         Keep the summary concise.
         Do not provide buy or sell recommendations.

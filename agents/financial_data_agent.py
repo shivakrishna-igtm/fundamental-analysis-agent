@@ -13,6 +13,7 @@ def create_financial_agent(model):
         """,
         model=model,
         tools=[get_income_statement,get_balance_sheet, get_cash_flow_statement,compute_key_ratios],
+        callback_handler=None,
         system_prompt="""
         You are a financial analyst at an investment bank.
 

@@ -1,18 +1,20 @@
+import requests
 import yfinance as yf
+import xml.etree.ElementTree as ET
+
 from strands import tool, ToolContext
 
 
 @tool(context=True)
 def search_recent_news(ticker: str, tool_context: ToolContext) -> list:
     """
-    Retrieve recent company-specific financial news,
-    including headlines, summaries, sources and publication dates.
+    Retrieve recent company-specific financial news
+    from Google News RSS.
 
     Args:
-        ticker: Stock ticker symbol, e.g. AAPL or MSFT.
+        ticker: Company stock symbol, e.g. AAPL or MSFT.
     """
 
-    # Check cache
     ticker = ticker.strip().upper()
     cache = tool_context.invocation_state["cache"]
     key = f"recent_news_{ticker}"
@@ -20,28 +22,56 @@ def search_recent_news(ticker: str, tool_context: ToolContext) -> list:
     if key in cache:
         return cache[key]
 
+    info = yf.Ticker(ticker).info
 
-    stock = yf.Ticker(ticker)
-    news = stock.get_news(count=10, tab="news")
+    company_name = info.get("longName") or ticker
+
+    cache[f"company_info_{ticker}"] = {
+        "company_name": company_name,
+        "sector": info.get("sector") or "Unavailable"
+    }
+
+    url = "https://news.google.com/rss/search"
+
+    params = {
+        "q": f'("{company_name}" OR "{ticker}") when:7d',
+        "hl": "en-US",
+        "gl": "US",
+        "ceid": "US:en"
+    }
+
+    response = requests.get(url, params=params, timeout=10)
+
+    if response.status_code != 200:
+        raise RuntimeError(
+            f"Google News request failed: {response.status_code}"
+        )
+
+    root = ET.fromstring(response.content)
 
     articles = []
 
-    for article in news:
-        content = article.get("content", {})
+    for item in root.findall(".//item"):
+
+        title = item.findtext("title")
+        source = item.findtext("source")
+
+        if not title:
+            continue
+
+        if source:
+            title = title.removesuffix(f" - {source}")
 
         articles.append({
-            "title": content.get("title"),
-            "summary": content.get("summary"),
-            "published_date": content.get("pubDate"),
-            "source": (content.get("provider") or {}).get(
-                "displayName"
-            ),
-            "url": (content.get("canonicalUrl") or {}).get(
-                "url"
-            )
+            "title": title,
+            "published_date": item.findtext("pubDate"),
+            "source": source,
+            "url": item.findtext("link")
         })
 
-    # Store articles in shared cache
+        if len(articles) == 10:
+            break
+
     if articles:
         cache[key] = articles
 
