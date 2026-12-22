@@ -300,6 +300,36 @@ One generated brief quoted $132.2B in net income and $478.8B in revenue but prin
 | Are figures faithful? | Recompute ratios from matched source dates and check units, rounding and currency against each report. |
 | Is the system efficient? | Track latency, request turns, tokens, provider costs and retries over the same test cases. |
 
+### Six pending experiments
+
+**Status: planned.** The development runs above raised six questions. I would start with numerical accuracy because it gives the other experiments a common way to judge report quality.
+
+For each comparison, replay the same dated statements, quotes, peer data and headlines across several tickers. Include incomplete inputs. Keep the model version and settings fixed except when comparing models. Repeat each case, alternate run order and publish the number of attempts, including failures. Record the commit, input snapshot, elapsed time, tool calls and cost for each run.
+
+#### 1. Can a wrong number survive a valid report?
+
+The 26.0% margin passed schema validation. Use that example as a regression test. Independently recompute net margin from full-precision income and revenue for the same period, then compare the tool result, specialist output and final report at the displayed precision. Check currency, units and fiscal dates separately. Track mismatches per checked figure and how many reports contain at least one error. The first stage where the value changes tells us where to investigate.
+
+#### 2. Do specialists improve the brief?
+
+Give one agent the same tools, evidence, rating rules and output requirements as the supervised team. Have reviewers score anonymized reports for completeness, numerical accuracy and support for claims. Compare pass rates, elapsed time and cost per passing brief. If the simpler setup matches quality at lower cost, reconsider which tasks need a specialist.
+
+#### 3. Does FinBERT capture sentiment about the target company?
+
+AAPL appeared in the metadata for stories about other companies. First label whether each headline directly concerns the ticker. Then have two reviewers label sentiment toward that company and resolve disagreements. Compare FinBERT and the general LLM on the same relevant headlines. Report retrieval precision separately from per-class precision, recall, inference time and cost. Inspect missed negative stories before choosing a model.
+
+#### 4. How much time does concurrency save?
+
+Replay the same specialist calls sequentially and with independent work overlapping. Keep dependencies intact in both runs. Measure end-to-end median and 95th-percentile latency, time spent waiting on dependencies and failure rate. Report cold model starts separately. Check whether faster runs still pass the same quality checks.
+
+#### 5. What does request-scoped reuse actually save?
+
+Run the same requests with and without reuse of completed tasks, then vary reuse of fetched data and computed ratios separately. Preserve required data handoffs. Count duplicate provider calls, model tokens, billed cost and stale results after a correction. Provider-cached input tokens measure a different mechanism. The observed 27.5% token decline cannot establish application cache savings.
+
+#### 6. How often does the whole workflow succeed?
+
+Test complete inputs, missing statements, empty news, conflicting figures and provider timeouts. Specify the expected outcome for each case before running it. A complete case needs an evidence-backed brief with correct numbers and a rating consistent with the table. A case missing essential evidence needs an explicit request for correction or review. Report correct outcomes divided by all attempts, with successful briefs, appropriate escalations and failures shown separately. Track how often repeated runs of the same case all pass.
+
 ### Reproduce a few checks
 
 Run these after installing dependencies. The rating check imports only the report module and makes no model request.
